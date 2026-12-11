@@ -116,6 +116,8 @@ h1 span{display:inline-block;padding:0 .04em .45em;margin-bottom:-.45em;backgrou
 .ready button{flex:none;max-width:250px;text-align:start;border:1px solid var(--line);border-radius:14px;background:transparent;padding:8px 12px;font-size:14px;line-height:1.5;cursor:pointer;color:var(--muted)}
 .ready button:active{background:var(--navy-3);color:var(--ivory)}
 .hintline{margin:0;font-size:13px;color:var(--muted)}
+.mine{display:flex;flex-direction:column;gap:8px}.mine[hidden]{display:none}
+.mine .ready button{color:var(--gold);border-color:rgba(215,180,101,.45);font-weight:600;white-space:nowrap}.mine .ready button span{color:var(--muted);font-weight:500}
 .sw{display:flex;align-items:center;gap:12px;font-size:15px;cursor:pointer}
 .sw input{appearance:none;width:46px;height:27px;flex:none;border-radius:27px;background:var(--navy-3);border:1px solid var(--line);position:relative;cursor:pointer;transition:background .2s}
 .sw input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:19px;height:19px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
@@ -138,6 +140,7 @@ h1 span{display:inline-block;padding:0 .04em .45em;margin-bottom:-.45em;backgrou
 </style>
 <section class="grant" id="grant">
   <h2 id="gh">اكتب شهادة الوسام</h2>
+  <div class="mine" id="mine" hidden><p class="hintline">شهاداتك السابقة، اضغط على أي منها لعرضها:</p><div class="ready" id="minelist"></div></div>
   <div class="cert" id="cert">
     <img class="cy" src="yof.png" alt="شعار عام الأسرة 2026" width="374" height="280">
     <div class="cmw"><svg class="rose2" viewBox="0 0 800 800" aria-hidden="true"><g fill="none" stroke="#D7B465" stroke-width="1.1"><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(0 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(10 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(20 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(30 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(40 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(50 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(60 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(70 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(80 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(90 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(100 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(110 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(120 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(130 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(140 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(150 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(160 400 400)"/><ellipse cx="400" cy="400" rx="380" ry="124" transform="rotate(170 400 400)"/><circle cx="400" cy="400" r="388"/><circle cx="400" cy="400" r="152"/></g></svg><img class="cm" src="medal.webp" alt="" width="671" height="1091"></div>
@@ -296,7 +299,7 @@ var yof=new Image();yof.src="yof.png";
 function total(){return grand}
 function pad(n){return ("00000"+n).slice(-5)}
 function fmt(n){return n.toLocaleString("en-US")}
-function today(){var d=new Date();return d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear()}
+function today(){var d=st.date?new Date(st.date):new Date();return d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear()}
 
 var G=[[122,90,22],[184,146,63],[215,180,101],[246,227,174],[255,248,224]];
 function gold(t){t=Math.max(0,Math.min(1,t))*(G.length-1);var i=Math.min(G.length-2,Math.floor(t)),f=t-i,a=G[i],b=G[i+1];
@@ -394,9 +397,8 @@ $("issue").addEventListener("click",function(){
     try{navigator.vibrate&&navigator.vibrate([30,60,45])}catch(e){}
     elCert.classList.add("lit");
     setTimeout(function(){
-      finalCv=exportCert();finalBlob=null;try{$("final").src=finalCv.toDataURL("image/png")}catch(e){}try{finalCv.toBlob(function(b){finalBlob=b},"image/png")}catch(e){}
-      sec.classList.add("granted");$("gh").textContent="مُنح الوسام";$("total").textContent=fmt(total());
-      tweetText="منحتُ وسام سندي إلى "+st.rel+" في ختام عام الأسرة.\n\nامنح وسامك لمن وقف معك:\nel3azy.com/sanadi\n\n#وسام_سندي #عام_الأسرة";$("tweet").href="https://x.com/intent/post?text="+encodeURIComponent(tweetText);
+      st.date=Date.now();showCert("مُنح الوسام");$("total").textContent=fmt(total());
+      keep({n:serial,r:st.rel,c:st.cat,m:st.msg.trim(),s:st.sig,t:st.date});
       if(pub){if(st.filter&&st.filter!==st.cat)st.filter="";wall.unshift({id:serial,r:st.rel,c:st.cat,m:st.msg.trim(),s:st.sig,fresh:true})}
       renderBoard();btn.disabled=false;label.textContent=old;
     },1150);
@@ -412,6 +414,37 @@ $("issue").addEventListener("click",function(){
   });
 });
 var finalBlob=null,tweetText="";
+/* يرسم الشهادة من البيانات الحالية ويعرضها مع أزرار الإرسال والتحميل والنشر */
+function showCert(title){
+  finalCv=exportCert();finalBlob=null;try{$("final").src=finalCv.toDataURL("image/png")}catch(e){}try{finalCv.toBlob(function(b){finalBlob=b},"image/png")}catch(e){}
+  sec.classList.add("granted");$("gh").textContent=title;$("hint").textContent="يمكنك أيضاً الضغط مطولاً على الشهادة لحفظها.";
+  tweetText="منحتُ وسام سندي إلى "+st.rel+" في ختام عام الأسرة.\n\nامنح وسامك لمن وقف معك:\nel3azy.com/sanadi\n\n#وسام_سندي #عام_الأسرة";$("tweet").href="https://x.com/intent/post?text="+encodeURIComponent(tweetText);
+}
+/* شهاداتي السابقة: تنحفظ على نفس الجهاز، والمعروض منها في لوحة الشرف يرجع من الخادم برقم الجهاز */
+var mine=[];try{mine=JSON.parse(localStorage.getItem("sanadi_mine")||"[]")||[]}catch(e){mine=[]}
+if(!Array.isArray(mine))mine=[];
+function sameRec(a,b){return a.n&&b.n?a.n===b.n:(!a.n&&!b.n&&a.t===b.t)}
+function keep(x,quiet){
+  if(!x||!x.r||!x.m||!x.s)return;
+  if(mine.some(function(y){return sameRec(x,y)}))return;
+  mine.push(x);mine.sort(function(a,b){return (b.t||0)-(a.t||0)});mine=mine.slice(0,30);
+  try{localStorage.setItem("sanadi_mine",JSON.stringify(mine))}catch(e){}
+  if(!quiet)renderMine();
+}
+function openMine(x){
+  st={rel:x.r,cat:x.c||OTHER,msg:x.m,sig:x.s,serial:x.n||0,filter:st.filter,issued:true,date:x.t||0};
+  showCert("شهادة وسامك");sec.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderMine(){
+  var box=$("minelist");box.innerHTML="";$("mine").hidden=!mine.length;
+  mine.forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x.r;
+    if(x.n){var n=document.createElement("span");n.className="num";n.textContent="رقم "+pad(x.n);b.appendChild(document.createTextNode("\u00a0\u00a0·\u00a0\u00a0"));b.appendChild(n)}
+    b.addEventListener("click",function(){openMine(x)});box.appendChild(b)});
+}
+renderMine();
+if(LIVE)rpc("sanadi_mine",{p_device:DEV}).then(function(rows){
+  if(!Array.isArray(rows))return;rows.forEach(function(x){keep({n:x.id,r:x.rel,c:x.cat,m:x.msg,s:x.sig,t:Date.parse(x.at)||0},true)});renderMine();
+},function(){});
 function blob(cb){if(finalBlob){cb(finalBlob);return}try{finalCv.toBlob(function(b){finalBlob=b;cb(b)},"image/png")}catch(e){cb(null)}}
 function certFile(b){return b&&window.File?new File([b],"wisam-sanadi-"+pad(st.serial)+".png",{type:"image/png"}):null}
 /* «انشره في X»: رابط X ما يقبل صورة، فعلى الجوال نفتح قائمة المشاركة ومعها الشهادة والنص، والمشارك يختار X */
