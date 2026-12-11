@@ -53,8 +53,8 @@ h2{margin:0;font-size:20px;font-weight:600}
 .hm i{position:absolute;inset:0;pointer-events:none;-webkit-mask:url("medal.webp") center/100% 100% no-repeat;mask:url("medal.webp") center/100% 100% no-repeat;
   background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.7) 50%,transparent 58%) 130% 0/320% 100% no-repeat;animation:sweep 5.5s ease-in-out infinite}
 @keyframes sweep{0%,50%{background-position:130% 0}100%{background-position:-40% 0}}
-h1{margin:0;font-size:54px;font-weight:700;line-height:1.45}
-h1 span{display:inline-block;padding:0 .04em .32em;margin-bottom:-.32em;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:0;font-size:54px;font-weight:600;line-height:1.45}
+h1 span{display:inline-block;padding:0 .04em .45em;margin-bottom:-.45em;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
 .rule{display:flex;align-items:center;gap:10px;margin:6px 0 12px;color:var(--gold);font-size:13px;font-weight:500}
 .rule::before,.rule::after{content:"";width:44px;height:1px;background:var(--line)}
 .lede{margin:0;font-size:17px;max-width:29ch;text-wrap:balance}
@@ -91,7 +91,7 @@ h1 span{display:inline-block;padding:0 .04em .32em;margin-bottom:-.32em;backgrou
 #custom{display:none;margin:0 0 3cqw;font-size:17px;font-weight:600}
 .cert.other #custom{display:block}
 .cert .lbl{font-size:4.6cqw;color:var(--gold);font-weight:500;margin:0 0 1.5cqw;line-height:1.6}
-.cert .who{font-size:15cqw;font-weight:700;line-height:1.6;margin:0 0 2.5cqw;min-height:1.6em;overflow-wrap:anywhere;background:linear-gradient(180deg,#FFF3CC,#E6C273 55%,#B98F38);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .1em .12em}
+.cert .who{font-size:15cqw;font-weight:600;line-height:1.7;margin:0 0 2.5cqw;min-height:1.6em;overflow-wrap:anywhere;background:linear-gradient(180deg,#FFF3CC,#E6C273 55%,#B98F38);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .1em .45em;margin-bottom:-.2em}
 .cert .who.empty{background:none}
 .cert .who.empty{color:rgba(255,245,229,.22)}
 .rels{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:1cqw -6cqw 3cqw;padding:4px 6cqw}
@@ -145,8 +145,8 @@ h1 span{display:inline-block;padding:0 .04em .32em;margin-bottom:-.32em;backgrou
     <p class="who empty" id="who">……</p>
     <div class="rels" id="rels" role="group" aria-label="اختر لمن تمنح الوسام"></div>
     <input class="ink" id="custom" maxlength="22" placeholder="اكتب الاسم، مثل: خالي سعيد" autocomplete="off" aria-label="اسم الشخص">
-    <textarea class="ink" id="msg" rows="3" maxlength="120" placeholder="اكتب كلمتك هنا" aria-label="كلمتك"></textarea>
-    <div class="left num" id="left">0/120</div>
+    <textarea class="ink" id="msg" rows="3" maxlength="140" placeholder="اكتب كلمتك هنا" aria-label="كلمتك"></textarea>
+    <div class="left num" id="left">0/140</div>
     <div class="sigrow"><span>من</span><input class="ink" id="sig" maxlength="26" placeholder="مثال: ابنك محمد" autocomplete="off" aria-label="توقيعك"></div>
     <p class="foot">el3azy.com</p>
   </div>
@@ -204,7 +204,7 @@ h1 span{display:inline-block;padding:0 .04em .32em;margin-bottom:-.32em;backgrou
 .hon.on{transform:scale(1);opacity:1}
 .hon img{width:74px;height:auto;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
 .hon .to{font-size:13px;color:var(--gold);font-weight:500;margin-top:6px;line-height:1.6}
-.hon b{display:block;font-size:30px;font-weight:700;line-height:1.6;overflow-wrap:anywhere;background:linear-gradient(180deg,#FFF3CC,#E6C273 55%,#B98F38);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .1em .1em}
+.hon b{display:block;font-size:30px;font-weight:600;line-height:1.7;overflow-wrap:anywhere;background:linear-gradient(180deg,#FFF3CC,#E6C273 55%,#B98F38);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .1em .45em;margin-bottom:-.3em}
 .hon p{margin:6px 0 10px;font-size:16px;font-weight:500;line-height:1.8;overflow-wrap:anywhere;min-height:5.4em;display:flex;align-items:center}
 .hon .by{font-size:14px;color:var(--gold-hi);font-weight:600}
 .hon.new{animation:shine 1.6s ease-out}
@@ -332,9 +332,12 @@ function exportCert(){
   /* النص: كل سطر يتحدد مكانه من قياس اللي قبله، عشان ما يركب شي على شي */
   c.textAlign="center";c.textBaseline="alphabetic";c.direction="rtl";
   var y=718;c.fillStyle=gold(.6);c.font="500 37px "+FONT;c.fillText("يُمنح وسام سندي إلى",MX,y);y+=box("يُمنح وسام سندي إلى").d+28;
-  fit(st.rel,700,110,50,840);var nb=box(st.rel);y+=nb.a;
-  var ng=c.createLinearGradient(0,y-nb.a,0,y+nb.d);ng.addColorStop(0,"#FFF3CC");ng.addColorStop(.5,"#E6C273");ng.addColorStop(1,"#B98F38");
-  c.save();c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=14;c.shadowOffsetY=5;c.fillStyle=ng;c.fillText(st.rel,MX,y);c.restore();y+=nb.d;
+  fit(st.rel,600,110,50,840);var nb=box(st.rel),nf=c.font;y+=nb.a;
+  (function(){var pad=90,oc=document.createElement("canvas");oc.width=W;oc.height=Math.ceil(nb.a+nb.d+pad*2);var o=oc.getContext("2d");
+    o.font=nf;o.textAlign="center";o.textBaseline="alphabetic";o.direction="rtl";o.fillStyle="#fff";o.fillText(st.rel,MX,pad+nb.a);
+    o.globalCompositeOperation="source-in";var ng=o.createLinearGradient(0,pad,0,pad+nb.a+nb.d);ng.addColorStop(0,"#FFF3CC");ng.addColorStop(.5,"#E6C273");ng.addColorStop(1,"#B98F38");
+    o.fillStyle=ng;o.fillRect(0,0,oc.width,oc.height);c.drawImage(oc,0,y-nb.a-pad)})();
+  y+=nb.d;
   /* لوحة الكلمة: بطاقة هادية بدل الخطوط الفاصلة */
   var top=y+40,bot=1186,padY=34,size=40,lines,lh2;
   do{lines=wrap(c,st.msg.trim(),"500 "+size+"px "+FONT,760);lh2=size*1.6;if(lines.length*lh2+padY*2<=bot-top)break;size-=2}while(size>24);
@@ -369,7 +372,7 @@ RELS.forEach(function(r,i){
 });
 READY.forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t;
   b.addEventListener("click",function(){elMsg.value=t;onMsg();elMsg.focus()});$("ready").appendChild(b)});
-function onMsg(){elMsg.style.height="auto";elMsg.style.height=(elMsg.scrollHeight+2)+"px";st.msg=elMsg.value;$("left").textContent=elMsg.value.length+"/120";elErr.textContent=""}
+function onMsg(){elMsg.style.height="auto";elMsg.style.height=(elMsg.scrollHeight+2)+"px";st.msg=elMsg.value;$("left").textContent=elMsg.value.length+"/140";elErr.textContent=""}
 elMsg.addEventListener("input",onMsg);
 elSig.addEventListener("input",function(){st.sig=elSig.value.trim();elErr.textContent=""});
 
@@ -425,7 +428,7 @@ $("save").addEventListener("click",function(){
 });
 $("again").addEventListener("click",function(){
   st={rel:"",cat:"",msg:"",sig:"",serial:0,filter:st.filter,issued:false};if(LIVE)load();
-  elMsg.value="";elMsg.style.height="";elSig.value="";elCustom.value="";$("left").textContent="0/120";press(null);setWho("");elCert.classList.remove("lit","other");
+  elMsg.value="";elMsg.style.height="";elSig.value="";elCustom.value="";$("left").textContent="0/140";press(null);setWho("");elCert.classList.remove("lit","other");
   sec.classList.remove("granted");$("gh").textContent="اكتب شهادة الوسام";sec.scrollIntoView({behavior:"smooth",block:"start"});
 });
 
