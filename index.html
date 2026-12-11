@@ -61,6 +61,11 @@ h1 span{display:inline-block;padding:0 .04em .45em;margin-bottom:-.45em;backgrou
 .count{margin-top:16px;display:flex;align-items:baseline;gap:10px;padding:8px 22px;border:1px solid var(--line);border-radius:999px;background:rgba(11,39,56,.6)}
 .count b{font-size:28px;font-weight:700;line-height:1.2;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
 .count span{font-size:14px;color:var(--muted)}
+.count.bump{animation:bump .7s cubic-bezier(.2,.9,.3,1.2)}@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.09);border-color:var(--gold)}100%{transform:scale(1)}}
+.live{margin:12px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;color:var(--muted)}.live[hidden]{display:none}
+.live i{flex:none;width:8px;height:8px;border-radius:50%;background:#6FD39A;animation:livedot 1.8s ease-out infinite}@keyframes livedot{0%{box-shadow:0 0 0 0 rgba(111,211,154,.55)}100%{box-shadow:0 0 0 9px rgba(111,211,154,0)}}
+.live.new span{color:var(--gold);font-weight:600}
+@media (prefers-reduced-motion:reduce){.live i,.count.bump{animation:none}}
 </style>
 <header class="hero">
   <img class="yof" src="yof.png" alt="شعار عام الأسرة 2026" width="150" height="114">
@@ -68,7 +73,8 @@ h1 span{display:inline-block;padding:0 .04em .45em;margin-bottom:-.45em;backgrou
   <h1>وسام <span>سندي</span></h1>
   <div class="rule">في ختام عام الأسرة 2026</div>
   <p class="lede">كرِّم من وقف معك. اكتب له كلمة، وامنحه وسام سندي.</p>
-  <div class="count"><b class="num" id="total">0</b><span>وسام مُنح حتى الآن</span></div>
+  <div class="count" id="count"><b class="num" id="total">0</b><span>وسام مُنح حتى الآن</span></div>
+  <p class="live" id="live" hidden><i></i><span id="livetxt"></span></p>
 </header>
 
 <style>
@@ -397,7 +403,7 @@ $("issue").addEventListener("click",function(){
     try{navigator.vibrate&&navigator.vibrate([30,60,45])}catch(e){}
     elCert.classList.add("lit");
     setTimeout(function(){
-      st.date=Date.now();showCert("مُنح الوسام");$("total").textContent=fmt(total());
+      st.date=Date.now();showCert("مُنح الوسام");setTotal(total());if(LIVE&&serial){known=Math.max(known,grand);lastAt=Date.now();lastCat=st.cat;liveText()}
       keep({n:serial,r:st.rel,c:st.cat,m:st.msg.trim(),s:st.sig,t:st.date});
       if(pub){if(st.filter&&st.filter!==st.cat)st.filter="";wall.unshift({id:serial,r:st.rel,c:st.cat,m:st.msg.trim(),s:st.sig,fresh:true})}
       renderBoard();btn.disabled=false;label.textContent=old;
@@ -504,10 +510,36 @@ var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)")
 $("clear").addEventListener("click",function(){st.filter="";LIVE?load():renderBoard()});
 function setClosed(){closed=true;var b=$("issue");b.disabled=true;b.lastChild.textContent="انتهت الفعالية";b.style.opacity=".6"}
 var sig0="";
+/* العداد يعدّ أمام الزائر حتى العدد الحقيقي، وينبض عند كل وسام جديد */
+var shownT=0,rafT=0,firstT=true,known=-1;
+function setTotal(n){
+  var el=$("total");if(!n&&firstT){el.textContent=fmt(0);return}
+  var from=shownT,to=n,up=!firstT&&to>from,dur=firstT?1500:700,t0=0;firstT=false;shownT=n;cancelAnimationFrame(rafT);
+  if(calm||to<=from||!window.requestAnimationFrame){el.textContent=fmt(to);return}
+  rafT=requestAnimationFrame(function step(now){if(!t0)t0=now;var q=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-q,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(q<1)rafT=requestAnimationFrame(step)});
+  if(up){var c=$("count");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")}
+}
+/* سطر النشاط: وقت آخر وسام حقيقي وفئته، من الخادم */
+var lastAt=0,lastCat="",flashT=0;
+function ago(ms){
+  var m=Math.floor(ms/60000),h=Math.floor(m/60),d=Math.floor(h/24);
+  function f(n,one,two,few,many){return n===1?one:n===2?two:n<=10?"قبل "+n+" "+few:"قبل "+n+" "+many}
+  if(m<1)return "قبل لحظات";if(m<60)return f(m,"قبل دقيقة","قبل دقيقتين","دقائق","دقيقة");
+  if(h<24)return f(h,"قبل ساعة","قبل ساعتين","ساعات","ساعة");return f(d,"قبل يوم","قبل يومين","أيام","يوماً");
+}
+function liveText(){
+  var box=$("live");if(!lastAt){box.hidden=true;return}
+  box.hidden=false;if(box.classList.contains("new"))return;
+  $("livetxt").textContent="آخر وسام مُنح "+ago(Math.max(0,Date.now()-lastAt))+(lastCat&&lastCat!==OTHER?" إلى «"+lastCat+"»":"");
+}
+function liveFlash(){var box=$("live");box.hidden=false;box.classList.add("new");$("livetxt").textContent="مُنح وسام جديد الآن";clearTimeout(flashT);flashT=setTimeout(function(){box.classList.remove("new");liveText()},5000)}
+setInterval(liveText,30000);
 function load(){
   if(!LIVE)return;
   rpc("sanadi_board",{p_cat:st.filter||null}).then(function(d){
-    counts=d.counts||{};grand=d.total||0;$("total").textContent=fmt(grand);
+    counts=d.counts||{};grand=d.total||0;setTotal(grand);
+    if(d.last&&d.last.at){lastAt=Date.now()-(Date.parse(d.now)-Date.parse(d.last.at));lastCat=d.last.cat||""}
+    if(known>=0&&grand>known)liveFlash();else liveText();known=grand;
     if(d.closes&&new Date(d.now)>new Date(d.closes))setClosed();
     var rows=(d.latest||[]).map(function(x){return{id:x.id,r:x.rel,c:x.cat,m:x.msg,s:x.sig}}),sg=st.filter+"|"+rows.map(function(x){return x.id}).join(",")+"|"+grand;
     if(sg===sig0)return;var first=!sig0;sig0=sg;
@@ -556,7 +588,7 @@ function renderReel(){
   document.addEventListener("pointerdown",first,true);document.addEventListener("keydown",first,true);
   document.addEventListener("visibilitychange",function(){if(document.hidden){if(!a.paused){a.pause();a.dataset.was="1"}}else if(a.dataset.was==="1"){a.dataset.was="";if(want)on()}});
 })();
-$("total").textContent=fmt(total());renderBoard();
+setTotal(total());renderBoard();
 if(LIVE){load();setInterval(function(){if(!document.hidden)load()},20000);document.addEventListener("visibilitychange",function(){if(!document.hidden)load()})}
 else $("demoNote").hidden=false;
 })();
