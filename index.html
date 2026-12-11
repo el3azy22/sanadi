@@ -394,9 +394,9 @@ $("issue").addEventListener("click",function(){
     try{navigator.vibrate&&navigator.vibrate([30,60,45])}catch(e){}
     elCert.classList.add("lit");
     setTimeout(function(){
-      finalCv=exportCert();try{$("final").src=finalCv.toDataURL("image/png")}catch(e){}
+      finalCv=exportCert();finalBlob=null;try{$("final").src=finalCv.toDataURL("image/png")}catch(e){}try{finalCv.toBlob(function(b){finalBlob=b},"image/png")}catch(e){}
       sec.classList.add("granted");$("gh").textContent="مُنح الوسام";$("total").textContent=fmt(total());
-      $("tweet").href="https://x.com/intent/post?text="+encodeURIComponent("منحتُ وسام سندي إلى "+st.rel+" في ختام عام الأسرة.\n\nامنح وسامك لمن وقف معك:\nel3azy.com/sanadi\n\n#وسام_سندي #عام_الأسرة");
+      tweetText="منحتُ وسام سندي إلى "+st.rel+" في ختام عام الأسرة.\n\nامنح وسامك لمن وقف معك:\nel3azy.com/sanadi\n\n#وسام_سندي #عام_الأسرة";$("tweet").href="https://x.com/intent/post?text="+encodeURIComponent(tweetText);
       if(pub){if(st.filter&&st.filter!==st.cat)st.filter="";wall.unshift({id:serial,r:st.rel,c:st.cat,m:st.msg.trim(),s:st.sig,fresh:true})}
       renderBoard();btn.disabled=false;label.textContent=old;
     },1150);
@@ -411,10 +411,21 @@ $("issue").addEventListener("click",function(){
     pub=false;award(0);grand-=1;counts[st.cat]-=1;
   });
 });
-function blob(cb){try{finalCv.toBlob(function(b){cb(b)},"image/png")}catch(e){cb(null)}}
+var finalBlob=null,tweetText="";
+function blob(cb){if(finalBlob){cb(finalBlob);return}try{finalCv.toBlob(function(b){finalBlob=b;cb(b)},"image/png")}catch(e){cb(null)}}
+function certFile(b){return b&&window.File?new File([b],"wisam-sanadi-"+pad(st.serial)+".png",{type:"image/png"}):null}
+/* «انشره في X»: رابط X ما يقبل صورة، فعلى الجوال نفتح قائمة المشاركة ومعها الشهادة والنص، والمشارك يختار X */
+$("tweet").addEventListener("click",function(e){
+  var f=certFile(finalBlob);
+  if(!(f&&navigator.canShare&&navigator.canShare({files:[f]})))return; /* بدون دعم: يفتح رابط X بالنص فقط */
+  e.preventDefault();
+  try{navigator.clipboard&&navigator.clipboard.writeText(tweetText).catch(function(){})}catch(x){}
+  navigator.share({files:[f],text:tweetText}).then(function(){},function(){});
+  $("hint").textContent="اختر X من القائمة. إذا لم يظهر النص مع الصورة، الصقه فهو منسوخ.";
+});
 $("send").addEventListener("click",function(){
   blob(function(b){
-    var f=b&&window.File?new File([b],"wisam-sanadi-"+pad(st.serial)+".png",{type:"image/png"}):null;
+    var f=certFile(b);
     if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:"وسام سندي من "+st.sig}).catch(function(){})}
     else $("hint").textContent="اضغط مطولاً على الشهادة لحفظها، ثم أرسلها له.";
   });
