@@ -151,7 +151,7 @@ h1 span{display:inline-block;padding:0 .04em .45em;margin-bottom:-.45em;backgrou
     <textarea class="ink" id="msg" rows="3" maxlength="140" placeholder="اكتب كلمتك هنا" aria-label="كلمتك"></textarea>
     <div class="left num" id="left">0/140</div>
     <div class="sigrow"><span>من</span><input class="ink" id="sig" maxlength="26" placeholder="مثال: ابنك محمد" autocomplete="off" aria-label="توقيعك"></div>
-    <p class="foot">el3azy.com</p>
+    <p class="foot">el3azy.com/sanadi</p>
   </div>
   <img class="final" id="final" alt="شهادة وسام سندي، اضغط مطولاً لحفظها">
   <div class="pre">
@@ -356,7 +356,7 @@ function exportCert(){
   c.fillStyle="rgba(255,245,229,.55)";c.font="500 22px "+FONT;
   c.textAlign="right";if(st.serial)c.fillText("وسام رقم "+pad(st.serial),W-132,1354);
   c.textAlign="left";c.fillText(today(),132,1354);
-  c.textAlign="center";c.direction="ltr";c.fillStyle=gold(.6);c.fillText("el3azy.com",MX,1354);
+  c.textAlign="center";c.direction="ltr";c.fillStyle=gold(.6);c.fillText("el3azy.com/sanadi",MX,1354);
   return cv;
 }
 
@@ -459,7 +459,10 @@ $("tweet").addEventListener("click",function(e){
 $("send").addEventListener("click",function(){
   blob(function(b){
     var f=certFile(b);
-    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:"وسام سندي من "+st.sig}).catch(function(){})}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){var msg="وسام سندي من "+st.sig+" 🏅\nمنحته لك في ختام عام الأسرة.\n\nامنح وسامك لمن وقف معك:\nhttps://el3azy.com/sanadi";
+      try{navigator.clipboard&&navigator.clipboard.writeText(msg).catch(function(){})}catch(x){}
+      navigator.share({files:[f],text:msg}).catch(function(){});
+      $("hint").textContent="إذا لم يظهر النص مع الصورة، الصقه في خانة الكتابة فهو منسوخ."}
     else $("hint").textContent="اضغط مطولاً على الشهادة لحفظها، ثم أرسلها له.";
   });
 });
